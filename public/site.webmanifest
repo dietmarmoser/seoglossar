@@ -1,0 +1,17 @@
+
+{
+  "name": "SEO Glossar - Sellerfun",
+  "short_name": "SEO Glossar",
+  "description": "Umfassendes SEO-Glossar mit über 150 Fachbegriffen",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#9333ea",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

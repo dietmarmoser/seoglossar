@@ -1,0 +1,121 @@
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/seo_glossar_nextjs/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum GlossaryType {
+  STANDARD
+  KEYWORD
+}
+
+model User {
+  id                 Int              @id @default(autoincrement())
+  email              String           @unique
+  password           String
+  name               String?
+  role               UserRole         @default(USER)
+  canAddTerms        Boolean          @default(true)
+  canCreateGlossaries Boolean         @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  glossaries         Glossary[]
+  sharedGlossaries   GlossaryShare[]
+
+  @@map("users")
+}
+
+model Glossary {
+  id           Int             @id @default(autoincrement())
+  name         String
+  description  String?
+  icon         String?         // Optional icon/emoji for the glossary
+  type         GlossaryType    @default(STANDARD) // Type of glossary (STANDARD or KEYWORD)
+  isPrivate    Boolean         @default(false) // Private glossaries are not shared
+  systemPrompt String          @default("Du bist ein freundlicher Experte, der komplexe Themen einfach erklärt.") // Custom system prompt for AI responses
+  userId       Int
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  terms        SeoTerm[]
+  shares       GlossaryShare[]
+
+  @@unique([name, userId])
+  @@map("glossaries")
+}
+
+model GlossaryShare {
+  id         Int      @id @default(autoincrement())
+  glossaryId Int
+  userId     Int
+  glossary   Glossary @relation(fields: [glossaryId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([glossaryId, userId])
+  @@map("glossary_shares")
+}
+
+model SeoTerm {
+  id           Int      @id @default(autoincrement())
+  term         String
+  definition   String
+  explanation  String?  // Cached AI-generated explanation
+  price        String?  // Optional pricing information for programs/tools
+  websiteUrl   String?  // Optional website link for programs/tools
+  searchVolume String?  // Search volume for keywords (e.g., "1000-10000")
+  difficulty   String?  // Keyword difficulty (e.g., "Easy", "Medium", "Hard")
+  isLongTail   Boolean  @default(false) // Whether this is a long-tail keyword
+  // Additional SEO metrics
+  clickCount   String?  // Number of clicks
+  competition  String?  // Competition level
+  trend        String?  // Search trend
+  cpc          String?  // Cost per click
+  searchIntent String?  // Search intent (e.g., "informational", "transactional")
+  deviceMobile String?  // Mobile device percentage
+  deviceDesktop String? // Desktop device percentage
+  // Keyword categories (stored as JSON)
+  shortTailKeywords String? @db.Text // Short-tail keywords (1-2 words) as JSON array
+  longTailKeywords  String? @db.Text // Long-tail keywords (3-6 words) as JSON array
+  glossaryId   Int
+  glossary     Glossary @relation(fields: [glossaryId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([term, glossaryId])
+  @@map("seo_terms")
+}
+
+model SupportPayment {
+  id            Int      @id @default(autoincrement())
+  amount        Float    // Amount in EUR
+  sessionId     String   @unique // Stripe session ID
+  createdAt     DateTime @default(now())
+
+  @@map("support_payments")
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  author    String   // Name of the person
+  message   String   // Their testimonial message
+  approved  Boolean  @default(false) // Admin approval status
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("testimonials")
+}

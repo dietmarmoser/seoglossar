@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.yarn/
+
+# Build
+.next/
+.build/
+out/
+dist/
+build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# System
+.DS_Store
+Thumbs.db
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Cache
+.cache/
+*.tsbuildinfo
+
+# Prisma
+node_modules/.prisma/
+
+# Deploy
+.deploy/
+
+# Internal
+.abacus.donotdelete
+yarn.lock
+package.json
+node_modules
